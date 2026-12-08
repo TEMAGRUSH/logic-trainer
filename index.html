@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тренажёр: шифратор, дешифратор, мультиплексор, АЛУ</title>
+<meta name="description" content="Тренажёр по схемотехнике: шифратор, дешифратор, мультиплексор, демультиплексор и АЛУ. 81 вопрос с разбором ответов.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚙️</text></svg>">
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --bg:#080b13;
+    --panel:rgba(20,26,42,.72);
+    --panel-solid:#131a2a;
+    --line:rgba(255,255,255,.09);
+    --line-strong:rgba(255,255,255,.16);
+    --txt:#e8edf7;
+    --muted:#93a0b8;
+    --dim:#64708a;
+    --acc:#7c8cff;
+    --acc2:#38e1d0;
+    --ok:#3ddc97;
+    --bad:#ff6b81;
+    --warn:#ffc861;
+    --mono:ui-monospace,"SF Mono","Cascadia Code",Consolas,"Courier New",monospace;
+    --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --r:18px;
+  }
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--txt);font-family:var(--sans);
+    font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;
+    min-height:100vh;overflow-x:hidden;
+  }
+  .orb{position:fixed;border-radius:50%;filter:blur(90px);opacity:.5;pointer-events:none;z-index:0}
+  .orb.a{width:620px;height:620px;background:#3b2fd6;top:-260px;left:-180px;opacity:.35}
+  .orb.b{width:520px;height:520px;background:#0e7f86;top:34%;right:-220px;opacity:.28}
+  .orb.c{width:460px;height:460px;background:#7a2fa8;bottom:-220px;left:26%;opacity:.2}
+
+  /* ---------- header ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:18px;
+    padding:14px clamp(16px,4vw,44px);
+    background:rgba(8,11,19,.72);backdrop-filter:blur(18px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+  .brand .mark{
+    width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:15px;
+    background:linear-gradient(135deg,var(--acc),var(--acc2));color:#081019;font-weight:900;
+    box-shadow:0 6px 20px rgba(124,140,255,.35);
+  }
+  .brand small{display:block;font-size:11px;font-weight:500;color:var(--dim);letter-spacing:.04em;text-transform:uppercase;line-height:1}
+  .brand b{font-size:15px;line-height:1.3}
+  .tabs{display:flex;gap:4px;margin-left:auto;background:rgba(255,255,255,.045);padding:4px;border-radius:12px;border:1px solid var(--line)}
+  .tabs button{
+    font:inherit;font-size:13.5px;font-weight:600;color:var(--muted);background:none;border:0;
+    padding:8px 15px;border-radius:9px;cursor:pointer;transition:.18s;white-space:nowrap;
+  }
+  .tabs button:hover{color:var(--txt);background:rgba(255,255,255,.05)}
+  .tabs button.active{color:#0a0e17;background:linear-gradient(135deg,#c9d2ff,var(--acc2));box-shadow:0 4px 14px rgba(56,225,208,.2)}
+
+  main{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:clamp(26px,5vw,54px) clamp(16px,4vw,32px) 80px}
+  .view[hidden]{display:none}
+
+  /* ---------- hero ---------- */
+  .hero{margin-bottom:30px}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--acc2);background:rgba(56,225,208,.09);
+    border:1px solid rgba(56,225,208,.22);padding:6px 12px;border-radius:999px;margin-bottom:16px;
+  }
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--acc2);box-shadow:0 0 10px var(--acc2)}
+  h1{font-size:clamp(29px,4.6vw,44px);line-height:1.1;letter-spacing:-.03em;margin:0 0 14px;font-weight:800}
+  h1 .grad{background:linear-gradient(100deg,#a9b6ff,#38e1d0 65%,#8ef0c0);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{color:var(--muted);font-size:16.5px;max-width:64ch;margin:0 0 22px}
+  .stats{display:flex;flex-wrap:wrap;gap:10px}
+  .stat{
+    background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:9px 15px;
+    display:flex;align-items:center;gap:10px;backdrop-filter:blur(8px);
+  }
+  .stat b{font-size:17px;letter-spacing:-.01em}
+  .stat span{font-size:12.5px;color:var(--dim);line-height:1.2}
+
+  /* ---------- cards ---------- */
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+    backdrop-filter:blur(14px);box-shadow:0 24px 60px -30px rgba(0,0,0,.85);
+  }
+
+  /* ---------- start screen ---------- */
+  .start{padding:clamp(22px,4vw,36px)}
+  .start h2{margin:0 0 6px;font-size:20px;letter-spacing:-.02em}
+  .start p.sub{margin:0 0 22px;color:var(--muted);font-size:14.5px}
+  .cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-bottom:22px}
+  .cat{
+    text-align:left;font:inherit;color:var(--txt);background:rgba(255,255,255,.035);
+    border:1px solid var(--line);border-radius:13px;padding:13px 15px;cursor:pointer;transition:.16s;
+    display:flex;flex-direction:column;gap:3px;
+  }
+  .cat:hover{border-color:var(--line-strong);background:rgba(255,255,255,.06);transform:translateY(-1px)}
+  .cat.sel{border-color:rgba(124,140,255,.6);background:rgba(124,140,255,.12);box-shadow:0 0 0 1px rgba(124,140,255,.25) inset}
+  .cat b{font-size:14px;font-weight:650;letter-spacing:-.01em}
+  .cat span{font-size:12px;color:var(--dim)}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .btn{
+    font:inherit;font-size:14.5px;font-weight:650;border-radius:12px;padding:12px 22px;cursor:pointer;
+    border:1px solid transparent;transition:.16s;display:inline-flex;align-items:center;gap:9px;
+  }
+  .btn.primary{background:linear-gradient(135deg,#9aa7ff,#38e1d0);color:#07101a;box-shadow:0 10px 26px -10px rgba(56,225,208,.55)}
+  .btn.primary:hover{transform:translateY(-1px);box-shadow:0 14px 30px -10px rgba(56,225,208,.7)}
+  .btn.ghost{background:rgba(255,255,255,.05);border-color:var(--line);color:var(--txt)}
+  .btn.ghost:hover{background:rgba(255,255,255,.09);border-color:var(--line-strong)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important;box-shadow:none}
+  .hint-line{font-size:12.5px;color:var(--dim);margin-top:14px}
+
+  /* ---------- quiz ---------- */
+  .quiz{padding:clamp(20px,3.6vw,32px)}
+  .qhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  .badge{
+    font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+    padding:5px 11px;border-radius:999px;background:rgba(124,140,255,.14);
+    border:1px solid rgba(124,140,255,.3);color:#b9c4ff;white-space:nowrap;
+  }
+  .counter{font-family:var(--mono);font-size:12.5px;color:var(--dim);margin-left:auto;white-space:nowrap}
+  .bar{height:4px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden;margin-bottom:26px}
+  .bar i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .35s ease}
+  .qtext{font-size:clamp(17px,2.4vw,21px);font-weight:650;letter-spacing:-.015em;line-height:1.4;margin:0 0 8px}
+  .qnote{font-size:13px;color:var(--dim);font-family:var(--mono);margin:0 0 20px}
+  .opts{display:flex;flex-direction:column;gap:9px}
+  .opt{
+    display:flex;gap:13px;align-items:flex-start;text-align:left;font:inherit;font-size:14.8px;
+    color:var(--txt);background:rgba(255,255,255,.032);border:1px solid var(--line);
+    border-radius:12px;padding:13px 16px;cursor:pointer;transition:.15s;line-height:1.45;
+  }
+  .opt:hover:not(:disabled){background:rgba(255,255,255,.07);border-color:var(--line-strong);transform:translateX(2px)}
+  .opt:disabled{cursor:default}
+  .opt .k{
+    flex:0 0 24px;height:24px;border-radius:7px;background:rgba(255,255,255,.07);
+    display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:700;color:var(--muted);
+  }
+  .opt.correct{background:rgba(61,220,151,.12);border-color:rgba(61,220,151,.55)}
+  .opt.correct .k{background:var(--ok);color:#04170f}
+  .opt.wrong{background:rgba(255,107,129,.11);border-color:rgba(255,107,129,.5)}
+  .opt.wrong .k{background:var(--bad);color:#1a0408}
+  .opt.muted{opacity:.5}
+
+  .answer-box{margin-top:14px}
+  .answer-box input{
+    width:100%;font-family:var(--mono);font-size:18px;letter-spacing:.09em;color:var(--txt);
+    background:rgba(0,0,0,.32);border:1px solid var(--line-strong);border-radius:12px;
+    padding:14px 16px;transition:.16s;text-transform:uppercase;
+  }
+  .answer-box input::placeholder{letter-spacing:.04em;color:#4d5872;text-transform:none}
+  .answer-box input:focus{outline:none;border-color:rgba(56,225,208,.65);box-shadow:0 0 0 4px rgba(56,225,208,.1);background:rgba(0,0,0,.45)}
+  .answer-box input:disabled{opacity:.75}
+  .answer-box input.ok{border-color:rgba(61,220,151,.7);color:var(--ok)}
+  .answer-box input.bad{border-color:rgba(255,107,129,.7);color:var(--bad)}
+
+  .fb{margin-top:18px;border-radius:12px;padding:14px 16px;font-size:14.2px;border:1px solid;display:none;line-height:1.55}
+  .fb.show{display:block;animation:pop .22s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+  .fb.good{background:rgba(61,220,151,.08);border-color:rgba(61,220,151,.32)}
+  .fb.bad{background:rgba(255,107,129,.08);border-color:rgba(255,107,129,.32)}
+  .fb .ttl{font-weight:750;font-size:13.5px;letter-spacing:.01em;margin-bottom:5px;display:flex;align-items:center;gap:7px}
+  .fb.good .ttl{color:var(--ok)}
+  .fb.bad .ttl{color:var(--bad)}
+  .fb .ans{font-family:var(--mono);font-size:16px;color:#fff;background:rgba(255,255,255,.07);padding:1px 7px;border-radius:6px;letter-spacing:.06em}
+  .fb .exp{color:var(--muted);margin-top:6px;font-size:13.6px}
+  .qfoot{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+
+  /* ---------- result ---------- */
+  .result{text-align:center;padding:clamp(24px,4vw,40px)}
+  .ring{width:150px;height:150px;margin:0 auto 18px;position:relative}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .val{
+    position:absolute;inset:0;display:grid;place-items:center;font-size:32px;font-weight:800;letter-spacing:-.03em;
+  }
+  .ring .val small{font-size:14px;font-weight:600;color:var(--dim)}
+  .verdict{font-size:21px;font-weight:750;letter-spacing:-.02em;margin:0 0 6px}
+  .verdict-sub{color:var(--muted);font-size:14.5px;margin:0 0 26px}
+  .breakdown{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:9px;margin:0 0 26px;text-align:left}
+  .bd{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:11px;padding:11px 13px}
+  .bd .n{font-size:12.5px;color:var(--muted);margin-bottom:5px}
+  .bd .r{font-family:var(--mono);font-size:14px;font-weight:700}
+  .bd .mini{height:3px;background:rgba(255,255,255,.08);border-radius:3px;margin-top:7px;overflow:hidden}
+  .bd .mini i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+
+  /* ---------- theory ---------- */
+  .sec-title{font-size:13px;font-weight:750;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:34px 0 14px}
+  .sec-title:first-child{margin-top:0}
+  .theory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+  .tcard{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px 20px}
+  .tcard h3{margin:0 0 8px;font-size:15.5px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+  .tcard p{margin:0;font-size:13.8px;color:var(--muted);line-height:1.6}
+  .tcard code{font-family:var(--mono);background:rgba(124,140,255,.16);color:#c6cfff;padding:1px 6px;border-radius:5px;font-size:13px}
+  .formula{
+    background:linear-gradient(135deg,rgba(124,140,255,.13),rgba(56,225,208,.07));
+    border:1px solid rgba(124,140,255,.28);border-radius:15px;padding:20px 22px;margin-bottom:12px;
+  }
+  .formula .fx{font-family:var(--mono);font-size:22px;font-weight:600;letter-spacing:.02em;color:#dbe3ff;margin-bottom:8px}
+  .formula p{margin:0;font-size:13.6px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:13.8px;margin:0}
+  .tablewrap{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line)}
+  th{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:700;background:rgba(255,255,255,.03)}
+  tr:last-child td{border-bottom:0}
+  td.mono,th.mono{font-family:var(--mono)}
+  .svgwrap{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:12px}
+  .svgwrap svg{display:block;width:100%;height:auto}
+
+  /* ---------- all questions ---------- */
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .chip{
+    font:inherit;font-size:12.5px;font-weight:600;color:var(--muted);background:rgba(255,255,255,.04);
+    border:1px solid var(--line);border-radius:999px;padding:6px 13px;cursor:pointer;transition:.15s;
+  }
+  .chip:hover{color:var(--txt);background:rgba(255,255,255,.08)}
+  .chip.on{color:#07101a;background:linear-gradient(135deg,#c9d2ff,#38e1d0);border-color:transparent}
+  details.qa{border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025);margin-bottom:8px;overflow:hidden}
+  details.qa summary{
+    cursor:pointer;padding:13px 16px;font-size:14.2px;list-style:none;display:flex;gap:12px;align-items:flex-start;
+    transition:.15s;
+  }
+  details.qa summary::-webkit-details-marker{display:none}
+  details.qa summary:hover{background:rgba(255,255,255,.04)}
+  details.qa summary .num{font-family:var(--mono);font-size:11.5px;color:var(--dim);flex:0 0 26px;padding-top:3px}
+  details.qa[open] summary{background:rgba(124,140,255,.07)}
+  .qa-body{padding:2px 16px 15px 54px;font-size:14px;color:var(--muted)}
+  .qa-body .line{margin-bottom:5px}
+  .qa-body .line b{color:var(--txt);font-weight:650}
+  .qa-ans{
+    display:inline-block;font-family:var(--mono);font-size:15px;color:#8ef0c0;letter-spacing:.07em;
+    background:rgba(61,220,151,.1);border:1px solid rgba(61,220,151,.28);border-radius:7px;padding:2px 9px;margin-top:6px;
+  }
+
+  footer{position:relative;z-index:1;text-align:center;padding:0 20px 44px;color:var(--dim);font-size:12.5px;line-height:1.8}
+  footer a{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--line-strong)}
+  footer a:hover{color:var(--acc2)}
+
+  @media (max-width:720px){
+    .topbar{flex-wrap:wrap;gap:10px;padding:11px 16px}
+    .tabs{margin-left:0;width:100%;overflow-x:auto}
+    .tabs button{flex:1;padding:8px 10px;font-size:12.5px}
+    .brand small{display:none}
+    .counter{margin-left:0}
+    .qfoot .btn{flex:1;justify-content:center}
+    details.qa summary{font-size:13.4px}
+    .qa-body{padding-left:16px}
+  }
+</style>
+</head>
+<body>
+<div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="mark">⚡</div>
+    <div><b>LogicTrainer</b><small>схемотехника</small></div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button data-view="quiz" class="active">Тренажёр</button>
+    <button data-view="theory">Теория</button>
+    <button data-view="all">Все вопросы</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ================= QUIZ ================= -->
+  <section class="view" id="view-quiz">
+    <div class="hero">
+      <div class="eyebrow"><span class="dot"></span> Подготовка к тесту</div>
+      <h1>Шифратор, дешифратор,<br><span class="grad">мультиплексор и АЛУ</span></h1>
+      <p class="lead">81 вопрос из теста — с мгновенной проверкой, разбором и теорией.
+        Тренируйтесь по разделам или пройдите всё подряд.</p>
+      <div class="stats">
+        <div class="stat"><b id="statTotal">81</b><span>вопрос</span></div>
+        <div class="stat"><b>6</b><span>разделов</span></div>
+        <div class="stat"><b id="statBest">—</b><span>лучший результат</span></div>
+        <div class="stat"><b id="statDone">0</b><span>пройдено попыток</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="start" id="startPanel">
+        <h2>Выберите режим</h2>
+        <p class="sub">Можно взять один раздел или смешать всё — вопросы перемешиваются.</p>
+        <div class="cat-grid" id="catGrid"></div>
+        <div class="row">
+          <button class="btn primary" id="startBtn">Начать тренировку →</button>
+          <button class="btn ghost" id="randomBtn">20 случайных</button>
+          <button class="btn ghost" id="mistakesBtn" hidden>Повторить ошибки</button>
+        </div>
+        <div class="hint-line">Клавиши 1–4 выбирают вариант, Enter — следующий вопрос.</div>
+      </div>
+
+      <div class="quiz" id="quizPanel" hidden>
+        <div class="qhead">
+          <span class="badge" id="qCat">—</span>
+          <span class="counter" id="qCounter">1 / 10</span>
+        </div>
+        <div class="bar"><i id="qBar"></i></div>
+        <h2 class="qtext" id="qText"></h2>
+        <p class="qnote" id="qNote" hidden></p>
+        <div class="opts" id="qOpts"></div>
+        <div class="answer-box" id="qAnswerBox" hidden>
+          <input type="text" id="qInput" autocomplete="off" spellcheck="false" placeholder="Введите ответ…">
+        </div>
+        <div class="fb" id="qFb"></div>
+        <div class="qfoot">
+          <button class="btn ghost" id="quitBtn">Выйти</button>
+          <button class="btn primary" id="nextBtn" disabled>Ответить</button>
+        </div>
+      </div>
+
+      <div class="result" id="resultPanel" hidden>
+        <div class="ring" id="ring"></div>
+        <h2 class="verdict" id="verdict"></h2>
+        <p class="verdict-sub" id="verdictSub"></p>
+        <div class="breakdown" id="breakdown"></div>
+        <div class="row" style="justify-content:center">
+          <button class="btn primary" id="againBtn">Пройти заново</button>
+          <button class="btn ghost" id="retryErrorsBtn" hidden>Повторить ошибки</button>
+          <button class="btn ghost" id="toStartBtn">К выбору режима</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= THEORY ================= -->
+  <section class="view" id="view-theory" hidden>
+    <div class="hero">
+      <div class="eyebrow"><span class="dot"></span> Шпаргалка</div>
+      <h1>Вся теория <span class="grad">на одном экране</span></h1>
+      <p class="lead">Достаточно запомнить одно правило: сколько бит нужно, чтобы закодировать m состояний.</p>
+    </div>
+
+    <div class="formula">
+      <div class="fx">2<sup>n</sup> ≥ m &nbsp;⟹&nbsp; n = ⌈log₂ m⌉</div>
+      <p>n — разрядность (число бит), m — количество уникальных сигналов / входов / выходов.
+        Берём минимальное n, при котором 2<sup>n</sup> покрывает m. Лишние комбинации просто не используются.</p>
+    </div>
+
+    <div class="sec-title">Разрядность</div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>n, бит</th><th>2ⁿ</th><th>Хватает на m сигналов</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">1</td><td class="mono">2</td><td>2</td></tr>
+          <tr><td class="mono">2</td><td class="mono">4</td><td>3–4</td></tr>
+          <tr><td class="mono">3</td><td class="mono">8</td><td>5–8</td></tr>
+          <tr><td class="mono">4</td><td class="mono">16</td><td>9–16</td></tr>
+          <tr><td class="mono">5</td><td class="mono">32</td><td>17–32</td></tr>
+          <tr><td class="mono">6</td><td class="mono">64</td><td>33–64</td></tr>
+          <tr><td class="mono">7</td><td class="mono">128</td><td>65–128</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sec-title">Четыре устройства</div>
+    <div class="theory-grid">
+      <div class="tcard">
+        <h3>Шифратор (encoder)</h3>
+        <p>Много входов → двоичный код на выходе. Один активный уникальный сигнал превращается в n-битное число.
+          Выход: <code>n</code> бит, входов до <code>2ⁿ</code>.</p>
+        <div class="svgwrap">
+          <svg viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg">
+            <g stroke="#7c8cff" stroke-width="1.6" fill="none">
+              <path d="M14 20h40M14 38h40M14 56h40M14 74h40M14 92h40"/>
+              <path d="M54 14h44v78H54z" fill="rgba(124,140,255,.12)"/>
+              <path d="M98 34h44M98 52h44M98 70h44"/>
+              <path d="M142 92l22-9V25l-22-9"/>
+            </g>
+            <g fill="#93a0b8" font-family="monospace" font-size="9">
+              <text x="18" y="16">X0</text><text x="18" y="34">X1</text><text x="18" y="52">…</text>
+              <text x="18" y="70">…</text><text x="18" y="88">Xm</text>
+              <text x="104" y="30">Y0</text><text x="104" y="48">Y1</text><text x="104" y="66">Yn</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div class="tcard">
+        <h3>Дешифратор (decoder)</h3>
+        <p>Двоичный код → один активный выход из многих. Вход: <code>n</code> бит, выходов до <code>2ⁿ</code>.</p>
+        <div class="svgwrap">
+          <svg viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg">
+            <g stroke="#38e1d0" stroke-width="1.6" fill="none">
+              <path d="M14 34h40M14 52h40M14 70h40"/>
+              <path d="M54 14h44v78H54z" fill="rgba(56,225,208,.12)"/>
+              <path d="M98 20h40M98 38h40M98 56h40M98 74h40M98 92h40"/>
+              <path d="M142 92l22-9V25l-22-9"/>
+            </g>
+            <g fill="#93a0b8" font-family="monospace" font-size="9">
+              <text x="18" y="30">A0</text><text x="18" y="48">A1</text><text x="18" y="66">An</text>
+              <text x="146" y="16">Q0</text><text x="146" y="34">Q1</text><text x="146" y="52">…</text>
+              <text x="146" y="70">…</text><text x="146" y="88">Qm</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div class="tcard">
+        <h3>Мультиплексор (MUX)</h3>
+        <p>Один из многих входов → на единственный выход. Выбор задают <code>k</code> управляющих бит: входов до <code>2ᵏ</code>.</p>
+        <div class="svgwrap">
+          <svg viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg">
+            <g stroke="#ffc861" stroke-width="1.6" fill="none">
+              <path d="M14 20h44M14 40h44M14 60h44M14 80h44"/>
+              <path d="M58 14l40 4v74l-40 4z" fill="rgba(255,200,97,.1)"/>
+              <path d="M98 56h48"/>
+              <path d="M78 96v8M58 96l8 8h24"/>
+            </g>
+            <g fill="#93a0b8" font-family="monospace" font-size="9">
+              <text x="18" y="16">D0</text><text x="18" y="36">D1</text><text x="18" y="56">…</text><text x="18" y="76">Dm</text>
+              <text x="128" y="50">Y</text><text x="60" y="108">SEL</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div class="tcard">
+        <h3>Демультиплексор (DMX)</h3>
+        <p>Единственный вход → на один из многих выходов. Обратная операция к мультиплексору.</p>
+        <div class="svgwrap">
+          <svg viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg">
+            <g stroke="#ff8ab0" stroke-width="1.6" fill="none">
+              <path d="M14 56h44"/>
+              <path d="M58 14l40 4v74l-40 4z" fill="rgba(255,138,176,.1)"/>
+              <path d="M98 20h44M98 40h44M98 60h44M98 80h44"/>
+              <path d="M78 96v8M58 96l8 8h24"/>
+            </g>
+            <g fill="#93a0b8" font-family="monospace" font-size="9">
+              <text x="18" y="50">D</text>
+              <text x="146" y="16">Y0</text><text x="146" y="36">Y1</text><text x="146" y="56">…</text><text x="146" y="76">Ym</text>
+              <text x="60" y="108">SEL</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-title">АЛУ: код операции Sel</div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th class="mono">Sel</th><th>Операция</th><th>Обозначение</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">000</td><td>Сложение</td><td class="mono">A + B</td></tr>
+          <tr><td class="mono">001</td><td>Вычитание</td><td class="mono">A − B</td></tr>
+          <tr><td class="mono">010</td><td>Умножение</td><td class="mono">A × B</td></tr>
+          <tr><td class="mono">011</td><td>Логическое И</td><td class="mono">A &amp; B</td></tr>
+          <tr><td class="mono">100</td><td>Логическое ИЛИ</td><td class="mono">A | B</td></tr>
+          <tr><td class="mono">101</td><td>Исключающее ИЛИ</td><td class="mono">A ^ B</td></tr>
+          <tr><td class="mono">110</td><td>ИЛИ-НЕ</td><td class="mono">¬(A | B)</td></tr>
+          <tr><td class="mono">111</td><td>И-НЕ</td><td class="mono">¬(A &amp; B)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sec-title">Как отвечать в тренажёре</div>
+    <div class="theory-grid">
+      <div class="tcard">
+        <h3>Дешифратор, рисунок</h3>
+        <p>Выход с номером <code>k</code> открывается кодом этого номера. Буквы <code>a…h</code> — это выходы 0…7,
+          значит <code>a = 000</code>, <code>b = 001</code>, <code>c = 010</code> … <code>h = 111</code>.
+          В тесте нумерация может идти сверху вниз по схеме — смотрите подписи.</p>
+      </div>
+      <div class="tcard">
+        <h3>Шифратор, рисунок</h3>
+        <p>Обратная задача: активный вход даёт свой номер в двоичном виде. Вход <code>a</code> → <code>000</code>,
+          <code>d</code> → <code>011</code>, <code>h</code> → <code>111</code>.</p>
+      </div>
+      <div class="tcard">
+        <h3>Схема MUX + DMX</h3>
+        <p>Формат <code>SEL1_SEL2</code>: слева код мультиплексора (какой вход прошёл), справа — код демультиплексора
+          (на какой выход ушёл). <code>10_01</code> = вход 2 → выход 1.</p>
+      </div>
+      <div class="tcard">
+        <h3>АЛУ</h3>
+        <p>Формат <code>A_B_Sel</code>: каждое число — 4 бита, Sel — 3 бита. Пример: A = 5, B = 6, умножение →
+          <code>0101_0110_010</code>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ALL ================= -->
+  <section class="view" id="view-all" hidden>
+    <div class="hero">
+      <div class="eyebrow"><span class="dot"></span> Полный банк</div>
+      <h1>Все вопросы <span class="grad">с ответами</span></h1>
+      <p class="lead">Нажмите на вопрос, чтобы увидеть правильный ответ и пояснение.</p>
+    </div>
+    <div class="filters" id="allFilters"></div>
+    <div id="allList"></div>
+  </section>
+</main>
+
+<footer>
+  <div>Тренажёр по схемотехнике · 81 вопрос · <span id="year">2026</span></div>
+  <div>Сделано для подготовки к тесту. Открыт на <a href="https://github.com/" id="repoLink" target="_blank" rel="noopener">GitHub</a>.</div>
+</footer>
+
+<script>
+/* ================== ДАННЫЕ ================== */
+const CATS = {
+  enc:      { name:"Шифратор",                         short:"Шифратор" },
+  dec:      { name:"Дешифратор",                        short:"Дешифратор" },
+  encpic:   { name:"Шифратор / дешифратор — рисунки",   short:"Рисунки" },
+  mux:      { name:"Мультиплексор",                     short:"Мультиплексор" },
+  demux:    { name:"Демультиплексор",                   short:"Демультиплексор" },
+  muxpic:   { name:"Мультиплексор / демультиплексор — схема", short:"Схема" },
+  alu:      { name:"АЛУ",                               short:"АЛУ" }
+};
+const OPS = ["01","02","03","04"];
+const DATA = [];
+function mc(cat, q, opts, a, exp){ DATA.push({cat,type:"mc",q,opts,a,exp}); }
+function tx(cat, q, ans, note, exp, ph){ DATA.push({cat,type:"text",q,ans,note,exp,ph:ph||""}); }
+
+/* ---------- 1. ШИФРАТОР ---------- */
+mc("enc","Для чего используется шифратор?",[
+  "Для преобразования двоичного кода в уникальный сигнал",
+  "Для преобразования уникального сигнала в двоичный код",
+  "Для передачи входных данных на один из множества выходов",
+  "Для передачи одного из множества входных данных на выход"],1,
+  "Шифратор превращает активный вход (уникальный сигнал) в двоичный код на выходе.");
+
+mc("enc","Какую разрядность должен иметь выход шифратора на 45 уникальных сигналов?",[
+  "6 бит и больше","6 бит","7 бит","5 бит и больше"],1,
+  "2⁵ = 32 < 45, а 2⁶ = 64 ≥ 45. Минимально достаточная разрядность — 6 бит.");
+
+mc("enc","Какую разрядность должен иметь выход шифратора на 13 уникальных сигналов?",[
+  "4 бита и больше","3 бита и больше","4 бита","5 бит"],2,
+  "2³ = 8 < 13, а 2⁴ = 16 ≥ 13. Нужно минимум 4 бита.");
+
+mc("enc","Какую разрядность должен иметь выход шифратора на 32 уникальных сигнала?",[
+  "5 бит и больше","6 бит и больше","6 бит","5 бит"],3,
+  "2⁵ = 32 — ровно столько, сколько нужно. Достаточно 5 бит.");
+
+mc("enc","Сколько уникальных сигналов можно закодировать, если выход шифратора имеет разрядность в 6 бит?",[
+  "64","32","6","36"],0,
+  "2⁶ = 64 комбинации.");
+
+mc("enc","Сколько уникальных сигналов можно закодировать, если выход шифратора имеет разрядность в 3 бита?",[
+  "8","16","8 и больше","9"],0,
+  "2³ = 8 комбинаций.");
+
+mc("enc","Сколько уникальных сигналов можно закодировать, если выход шифратора имеет разрядность в 4 бита?",[
+  "16","8","15","32"],0,
+  "2⁴ = 16 комбинаций.");
+
+/* ---------- 2. ДЕШИФРАТОР ---------- */
+mc("dec","Для чего используется дешифратор?",[
+  "Для преобразования двоичного кода в уникальный сигнал",
+  "Для преобразования уникального сигнала в двоичный код",
+  "Для передачи входных данных на один из множества выходов",
+  "Для передачи одного из множества входных данных на выход"],0,
+  "Дешифратор — операция, обратная шифратору: код на входе открывает один конкретный выход.");
+
+mc("dec","Сколько уникальных выходов может иметь дешифратор 4-разрядного двоичного числа?",[
+  "16 и меньше","16","8","8 и меньше"],1,
+  "2⁴ = 16 уникальных выходов.");
+
+mc("dec","Сколько уникальных выходов может иметь дешифратор 6-разрядного двоичного числа?",[
+  "64 и меньше","32","128 и меньше","64"],3,
+  "2⁶ = 64 уникальных выхода.");
+
+mc("dec","Сколько уникальных выходов может иметь дешифратор 3-разрядного двоичного числа?",[
+  "8 и меньше","9","8","9 и меньше"],2,
+  "2³ = 8 уникальных выходов.");
+
+mc("dec","Дешифратор имеет 16 уникальных выходных сигналов. Какую разрядность должно иметь входное двоичное число?",[
+  "4 бита","4 бита и меньше","3 бита","5 бит"],0,
+  "2⁴ = 16, значит вход — 4 бита.");
+
+mc("dec","Дешифратор имеет 7 уникальных выходных сигналов. Какую разрядность должно иметь входное двоичное число?",[
+  "3 бита","3 бита и меньше","4 бита","5 бит и меньше"],0,
+  "2³ = 8 ≥ 7 — трёх бит достаточно (два кода останутся неиспользованными).");
+
+mc("dec","Дешифратор имеет 3 уникальных выходных сигналов. Какую разрядность должно иметь входное двоичное число?",[
+  "2 бита","4 бита","3 бита","8 бит"],0,
+  "2² = 4 ≥ 3, поэтому хватает 2 бит.");
+
+/* ---------- 3. РИСУНКИ: ДЕШИФРАТОР ---------- */
+const NOTE3A = "Схема дешифратора: подписи выходов a…h";
+const EXP3A = "Код на входе дешифратора должен соответствовать номеру нужного выхода на схеме.";
+tx("encpic","Что необходимо подать на вход дешифратора, чтобы установить значение «1» на выходе e?","100",NOTE3A,EXP3A,"три бита, например 101");
+tx("encpic","Что необходимо подать на вход дешифратора, чтобы установить значение «1» на выходе a?","010",NOTE3A,EXP3A,"три бита, например 101");
+tx("encpic","Что необходимо подать на вход дешифратора, чтобы установить значение «1» на выходе b?","110",NOTE3A,EXP3A,"три бита, например 101");
+tx("encpic","Что необходимо подать на вход дешифратора, чтобы установить значение «1» на выходе f?","101",NOTE3A,EXP3A,"три бита, например 101");
+tx("encpic","Что необходимо подать на вход дешифратора, чтобы установить значение «1» на выходе b?","011",NOTE3A,EXP3A,"три бита, например 101");
+tx("encpic","Что необходимо подать на вход дешифратора, чтобы установить значение «1» на выходе h?","111",NOTE3A,EXP3A,"три бита, например 101");
+tx("encpic","Что необходимо подать на вход дешифратора, чтобы установить значение «1» на выходе c?","100",NOTE3A,EXP3A,"три бита, например 101");
+tx("encpic","Что необходимо подать на вход дешифратора, чтобы установить значение «1» на выходе g?","010",NOTE3A,EXP3A,"три бита, например 101");
+tx("encpic","Что необходимо подать на вход дешифратора, чтобы установить значение «1» на выходе h?","110",NOTE3A,EXP3A,"три бита, например 101");
+tx("encpic","Что необходимо подать на вход дешифратора, чтобы установить значение «1» на выходе a?","011",NOTE3A,EXP3A,"три бита, например 101");
+
+/* ---------- 4. РИСУНКИ: ШИФРАТОР ---------- */
+const NOTE3B = "Схема шифратора: подписи входов a…h";
+const EXP3B = "Шифратор выдаёт двоичный номер активного входа — сверьтесь с подписями на схеме.";
+tx("encpic","Какой двоичный код будет получен при подаче сигнала «d» на шифратор?","001",NOTE3B,EXP3B,"три бита, например 101");
+tx("encpic","Какой двоичный код будет получен при подаче сигнала «g» на шифратор?","101",NOTE3B,EXP3B,"три бита, например 101");
+tx("encpic","Какой двоичный код будет получен при подаче сигнала «d» на шифратор?","011",NOTE3B,EXP3B,"три бита, например 101");
+tx("encpic","Какой двоичный код будет получен при подаче сигнала «f» на шифратор?","100",NOTE3B,EXP3B,"три бита, например 101");
+tx("encpic","Какой двоичный код будет получен при подаче сигнала «b» на шифратор?","101",NOTE3B,EXP3B,"три бита, например 101");
+tx("encpic","Какой двоичный код будет получен при подаче сигнала «g» на шифратор?","110",NOTE3B,EXP3B,"три бита, например 101");
+tx("encpic","Какой двоичный код будет получен при подаче сигнала «h» на шифратор?","011",NOTE3B,EXP3B,"три бита, например 101");
+tx("encpic","Какой двоичный код будет получен при подаче сигнала «d» на шифратор?","001",NOTE3B,EXP3B,"три бита, например 101");
+tx("encpic","Какой двоичный код будет получен при подаче сигнала «b» на шифратор?","110",NOTE3B,EXP3B,"три бита, например 101");
+tx("encpic","Какой двоичный код будет получен при подаче сигнала «c» на шифратор?","011",NOTE3B,EXP3B,"три бита, например 101");
+
+/* ---------- 5. МУЛЬТИПЛЕКСОР ---------- */
+mc("mux","Для чего используется мультиплексор?",[
+  "Для преобразования двоичного кода в уникальный сигнал",
+  "Для преобразования уникального сигнала в двоичный код",
+  "Для передачи входных данных на один из множества выходов",
+  "Для передачи одного из множества входных данных на выход"],3,
+  "Мультиплексор выбирает один из многих входов и подаёт его на единственный выход.");
+
+mc("mux","Сколько управляющих битов достаточно выделить для мультиплексора на 3 входа?",[
+  "8 бит","3 бита","2 бита","9 бит"],2,
+  "2¹ = 2 < 3, а 2² = 4 ≥ 3. Достаточно 2 бит.");
+
+mc("mux","Сколько управляющих битов достаточно выделить для мультиплексора на 5 входов?",[
+  "5 бит","3 бита","2 бита","4 бита"],1,
+  "2² = 4 < 5, а 2³ = 8 ≥ 5. Нужно 3 бита.");
+
+mc("mux","Сколько управляющих битов достаточно выделить для мультиплексора на 64 входа?",[
+  "16 бит","6 бит","5 бит","8 бит"],1,
+  "2⁶ = 64 — ровно 6 управляющих бит.");
+
+mc("mux","Сколько различных входных сигналов возможно подключить к мультиплексору с 3 управляющими битами?",[
+  "9 и меньше","8 и меньше","5 и меньше","7 и меньше"],1,
+  "2³ = 8 — максимум 8 входов, то есть «8 и меньше».");
+
+mc("mux","Сколько различных входных сигналов возможно подключить к мультиплексору с 4 управляющими битами?",[
+  "24 и меньше","16 и меньше","4 и меньше","8 и меньше"],1,
+  "2⁴ = 16 — до 16 входов.");
+
+/* ---------- 6. ДЕМУЛЬТИПЛЕКСОР ---------- */
+mc("demux","Для чего используется демультиплексор?",[
+  "Для преобразования двоичного кода в уникальный сигнал",
+  "Для преобразования уникального сигнала в двоичный код",
+  "Для передачи входных данных на один из множества выходов",
+  "Для передачи одного из множества входных данных на выход"],2,
+  "Демультиплексор направляет единственный вход на один из многих выходов.");
+
+mc("demux","Сколько управляющих битов достаточно выделить для демультиплексора на 3 выхода?",[
+  "8 бит","3 бита","2 бита","9 бит"],2,
+  "2² = 4 ≥ 3, значит хватает 2 бит.");
+
+mc("demux","Сколько управляющих битов достаточно выделить для демультиплексора на 5 выходов?",[
+  "5 бит","3 бита","2 бита","4 бита"],1,
+  "2² = 4 < 5, поэтому нужно 3 бита.");
+
+mc("demux","Сколько управляющих битов достаточно выделить для демультиплексора на 64 выхода?",[
+  "16 бит","6 бит","5 бит","8 бит"],1,
+  "2⁶ = 64 — ровно 6 бит.");
+
+mc("demux","Какое количество выходов возможно сделать у демультиплексора с 3 управляющими битами?",[
+  "9 и меньше","8 и меньше","5 и меньше","7 и меньше"],1,
+  "2³ = 8 — до 8 выходов.");
+
+mc("demux","Какое количество выходов возможно сделать у демультиплексора с 4 управляющими битами?",[
+  "24 и меньше","16 и меньше","4 и меньше","8 и меньше"],1,
+  "2⁴ = 16 — до 16 выходов.");
+
+/* ---------- 7. СХЕМА MUX + DMX ---------- */
+const NOTE7 = "Формат ответа: SEL1_SEL2";
+const EXP7 = "SEL1 — код входа мультиплексора, SEL2 — код выхода демультиплексора.";
+const PH7 = "например 10_01";
+tx("muxpic","Что нужно подать на управляющие биты, чтобы схема работала как на картинке?","00_00",NOTE7,EXP7,PH7);
+tx("muxpic","Что нужно подать на управляющие биты, чтобы схема работала как на картинке?","10_01",NOTE7,EXP7,PH7);
+tx("muxpic","Что нужно подать на управляющие биты, чтобы схема работала как на картинке?","01_01",NOTE7,EXP7,PH7);
+tx("muxpic","Что нужно подать на управляющие биты, чтобы схема работала как на картинке?","11_00",NOTE7,EXP7,PH7);
+tx("muxpic","Что нужно подать на управляющие биты, чтобы схема работала как на картинке?","00_11",NOTE7,EXP7,PH7);
+tx("muxpic","Что нужно подать на управляющие биты, чтобы схема работала как на картинке?","00_10",NOTE7,EXP7,PH7);
+tx("muxpic","Что нужно подать на управляющие биты, чтобы схема работала как на картинке?","01_01",NOTE7,EXP7,PH7);
+tx("muxpic","Что нужно подать на управляющие биты, чтобы схема работала как на картинке?","01_11",NOTE7,EXP7,PH7);
+tx("muxpic","Что нужно подать на управляющие биты, чтобы схема работала как на картинке?","10_00",NOTE7,EXP7,PH7);
+tx("muxpic","Что нужно подать на управляющие биты, чтобы схема работала как на картинке?","10_01",NOTE7,EXP7,PH7);
+tx("muxpic","Что нужно подать на управляющие биты, чтобы схема работала как на картинке?","01_00",NOTE7,EXP7,PH7);
+tx("muxpic","Что нужно подать на управляющие биты, чтобы схема работала как на картинке?","01_11",NOTE7,EXP7,PH7);
+tx("muxpic","Что нужно подать на управляющие биты, чтобы схема работала как на картинке?","00_00",NOTE7,EXP7,PH7);
+tx("muxpic","Что нужно подать на управляющие биты, чтобы схема работала как на картинке?","01_10",NOTE7,EXP7,PH7);
+tx("muxpic","Что нужно подать на управляющие биты, чтобы схема работала как на картинке?","10_11",NOTE7,EXP7,PH7);
+tx("muxpic","Что нужно подать на управляющие биты, чтобы схема работала как на картинке?","11_11",NOTE7,EXP7,PH7);
+tx("muxpic","Что нужно подать на управляющие биты, чтобы схема работала как на картинке?","00_00",NOTE7,EXP7,PH7);
+tx("muxpic","Что нужно подать на управляющие биты, чтобы схема работала как на картинке?","10_01",NOTE7,EXP7,PH7);
+tx("muxpic","Что нужно подать на управляющие биты, чтобы схема работала как на картинке?","11_11",NOTE7,EXP7,PH7);
+
+/* ---------- 8. АЛУ ---------- */
+const NOTEA = "Формат ответа: A_B_Sel (4 бита_4 бита_3 бита)";
+const PHA = "например 0110_1100_000";
+function alu(q, ans, exp){ tx("alu", q, ans, NOTEA, exp, PHA); }
+alu("Что необходимо подать на входы A, B и Sel у данного АЛУ, чтобы получить операцию «A + B», если A = 6, B = 12.","0110_1100_000",
+  "6 = 0110, 12 = 1100, сложение → Sel 000.");
+alu("Что необходимо подать на входы A, B и Sel у данного АЛУ, чтобы получить операцию «A − B», если A = 11, B = 3.","1011_0011_001",
+  "11 = 1011, 3 = 0011, вычитание → Sel 001.");
+alu("Что необходимо подать на входы A, B и Sel у данного АЛУ, чтобы получить операцию «A × B», если A = 5, B = 6.","0101_0110_010",
+  "5 = 0101, 6 = 0110, умножение → Sel 010.");
+alu("Что необходимо подать на входы A, B и Sel у данного АЛУ, чтобы получить операцию «A И B», если A = 9, B = 1.","1001_0001_011",
+  "9 = 1001, 1 = 0001, логическое И → Sel 011.");
+alu("Что необходимо подать на входы A, B и Sel у данного АЛУ, чтобы получить операцию «A ИЛИ B», если A = 2, B = 7.","0010_0111_100",
+  "2 = 0010, 7 = 0111, логическое ИЛИ → Sel 100.");
+alu("Что необходимо подать на входы A, B и Sel у данного АЛУ, чтобы получить операцию «A ИСКЛЮЧАЮЩЕЕ-ИЛИ B», если A = 9, B = 3.","1001_0011_101",
+  "9 = 1001, 3 = 0011, XOR → Sel 101.");
+alu("Что необходимо подать на входы A, B и Sel у данного АЛУ, чтобы получить операцию «A ИЛИ-НЕ B», если A = 2, B = 15.","0010_1111_110",
+  "2 = 0010, 15 = 1111, ИЛИ-НЕ → Sel 110.");
+alu("Что необходимо подать на входы A, B и Sel у данного АЛУ, чтобы получить операцию «A И-НЕ B», если A = 5, B = 4.","0101_0100_111",
+  "5 = 0101, 4 = 0100, И-НЕ → Sel 111.");
+alu("Что необходимо подать на входы A, B и Sel у данного АЛУ, чтобы получить операцию «A + B», если A = 7, B = 13.","0111_1101_000",
+  "7 = 0111, 13 = 1101, сложение → Sel 000.");
+alu("Что необходимо подать на входы A, B и Sel у данного АЛУ, чтобы получить операцию «A − B», если A = 14, B = 1.","1110_0001_001",
+  "14 = 1110, 1 = 0001, вычитание → Sel 001.");
+alu("Что необходимо подать на входы A, B и Sel у данного АЛУ, чтобы получить операцию «A × B», если A = 3, B = 10.","0011_1010_010",
+  "3 = 0011, 10 = 1010, умножение → Sel 010.");
+alu("Что необходимо подать на входы A, B и Sel у данного АЛУ, чтобы получить операцию «A И B», если A = 11, B = 13.","1011_1101_011",
+  "11 = 1011, 13 = 1101, логическое И → Sel 011.");
+alu("Что необходимо подать на входы A, B и Sel у данного АЛУ, чтобы получить операцию «A ИЛИ B», если A = 8, B = 14.","1000_1110_100",
+  "8 = 1000, 14 = 1110, логическое ИЛИ → Sel 100.");
+alu("Что необходимо подать на входы A, B и Sel у данного АЛУ, чтобы получить операцию «A ИСКЛЮЧАЮЩЕЕ-ИЛИ B», если A = 5, B = 10.","0101_1010_101",
+  "5 = 0101, 10 = 1010, XOR → Sel 101.");
+alu("Что необходимо подать на входы A, B и Sel у данного АЛУ, чтобы получить операцию «A ИЛИ-НЕ B», если A = 13, B = 6.","1101_0110_110",
+  "13 = 1101, 6 = 0110, ИЛИ-НЕ → Sel 110.");
+alu("Что необходимо подать на входы A, B и Sel у данного АЛУ, чтобы получить операцию «A И-НЕ B», если A = 9, B = 3.","1001_0011_111",
+  "9 = 1001, 3 = 0011, И-НЕ → Sel 111.");
+
+/* ================== ЛОГИКА ================== */
+const $ = id => document.getElementById(id);
+const LETTERS = ["a","b","c","d","e","f","g","h"];
+const LS_KEY = "logicTrainer.v1";
+
+function loadMem(){
+  try { return JSON.parse(localStorage.getItem(LS_KEY)) || {attempts:0,best:0,wrong:[]}; }
+  catch(e){ return {attempts:0,best:0,wrong:[]}; }
+}
+function saveMem(){
+  try { localStorage.setItem(LS_KEY, JSON.stringify(mem)); } catch(e){}
+}
+let mem = loadMem();
+
+function shuffle(a){
+  const r = a.slice();
+  for(let i=r.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [r[i],r[j]]=[r[j],r[i]]; }
+  return r;
+}
+function norm(s){
+  return String(s).toUpperCase().replace(/[^0-9A-Z_]/g,"").replace(/_/g,"");
+}
+const byCat = c => DATA.map((q,i)=>({q,i})).filter(x=>x.q.cat===c);
+
+/* ---------- views ---------- */
+document.querySelectorAll("#tabs button").forEach(b=>{
+  b.addEventListener("click",()=>{
+    document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("active",x===b));
+    document.querySelectorAll(".view").forEach(v=>v.hidden = v.id !== "view-"+b.dataset.view);
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+});
+
+/* ---------- start screen ---------- */
+let selectedCat = "all";
+function buildCats(){
+  const grid = $("catGrid");
+  const items = [{id:"all", name:"Все разделы", n:DATA.length}].concat(
+    Object.keys(CATS).map(k=>({id:k, name:CATS[k].name, n:byCat(k).length}))
+  );
+  grid.innerHTML = items.map(it=>`
+    <button class="cat${it.id===selectedCat?" sel":""}" data-cat="${it.id}">
+      <b>${it.name}</b><span>${it.n} вопр.</span>
+    </button>`).join("");
+  grid.querySelectorAll(".cat").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      selectedCat = btn.dataset.cat;
+      grid.querySelectorAll(".cat").forEach(x=>x.classList.toggle("sel",x===btn));
+    });
+  });
+}
+
+/* ---------- quiz engine ---------- */
+let st = null;
+
+function startQuiz(pool){
+  st = { pool, idx:0, correct:0, log:[], answered:false, t0:Date.now() };
+  $("startPanel").hidden = true;
+  $("resultPanel").hidden = true;
+  $("quizPanel").hidden = false;
+  renderQ();
+  window.scrollTo({top:120,behavior:"smooth"});
+}
+
+function renderQ(){
+  const item = st.pool[st.idx];
+  const q = item.q;
+  st.answered = false;
+  $("qCat").textContent = CATS[q.cat].name;
+  $("qCounter").textContent = (st.idx+1) + " / " + st.pool.length;
+  $("qBar").style.width = (st.idx/st.pool.length*100) + "%";
+  $("qText").textContent = q.q;
+  $("qNote").hidden = !q.note;
+  $("qNote").textContent = q.note || "";
+  const fb = $("qFb"); fb.className = "fb"; fb.innerHTML = "";
+  const nxt = $("nextBtn");
+  nxt.textContent = q.type === "mc" ? "Ответить" : "Проверить";
+  nxt.disabled = q.type === "mc";
+
+  const opts = $("qOpts"), box = $("qAnswerBox"), inp = $("qInput");
+  if(q.type === "mc"){
+    box.hidden = true;
+    opts.hidden = false;
+    opts.innerHTML = q.opts.map((o,k)=>`
+      <button class="opt" data-k="${k}"><span class="k">${LETTERS[k]}</span><span>${o}</span></button>`).join("");
+    opts.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>answerMC(+b.dataset.k)));
+  } else {
+    opts.hidden = true; opts.innerHTML = "";
+    box.hidden = false;
+    inp.disabled = false;
+    inp.value = "";
+    inp.className = "";
+    inp.placeholder = q.ph || "Введите ответ…";
+    setTimeout(()=>inp.focus(),60);
+  }
+}
+
+function answerMC(k){
+  if(st.answered) return;
+  const q = st.pool[st.idx].q;
+  const ok = k === q.a;
+  st.answered = true;
+  st.pool[st.idx].ok = ok;
+  $("qOpts").querySelectorAll(".opt").forEach((b,i)=>{
+    b.disabled = true;
+    if(i === q.a) b.classList.add("correct");
+    else if(i === k) b.classList.add("wrong");
+    else b.classList.add("muted");
+  });
+  finishAnswer(ok, LETTERS[q.a] + ") " + q.opts[q.a]);
+}
+
+function answerText(){
+  if(st.answered) return;
+  const q = st.pool[st.idx].q;
+  const inp = $("qInput");
+  const val = inp.value.trim();
+  if(!val) { inp.focus(); return; }
+  const ok = norm(val) === norm(q.ans);
+  st.answered = true;
+  st.pool[st.idx].ok = ok;
+  inp.disabled = true;
+  inp.className = ok ? "ok" : "bad";
+  finishAnswer(ok, q.ans);
+}
+
+function finishAnswer(ok, rightAnswer){
+  const q = st.pool[st.idx].q;
+  st.log.push({cat:q.cat, ok});
+  if(ok) st.correct++;
+  const fb = $("qFb");
+  fb.className = "fb show " + (ok ? "good" : "bad");
+  fb.innerHTML = `
+    <div class="ttl">${ok ? "✓ Верно" : "✕ Неверно"}</div>
+    <div>Правильный ответ: <span class="ans">${rightAnswer}</span></div>
+    <div class="exp">${q.exp}</div>`;
+  $("nextBtn").disabled = false;
+  $("nextBtn").textContent = (st.idx === st.pool.length-1) ? "Результаты →" : "Далее →";
+  $("nextBtn").focus();
+}
+
+function nextQ(){
+  if(!st.answered) return;
+  if(st.idx < st.pool.length-1){ st.idx++; renderQ(); }
+  else showResult();
+}
+
+function showResult(){
+  const total = st.pool.length;
+  const pct = Math.round(st.correct/total*100);
+  $("quizPanel").hidden = true;
+  $("resultPanel").hidden = false;
+
+  const r = 64, c = 2*Math.PI*r;
+  const col = pct >= 75 ? "#3ddc97" : pct >= 50 ? "#ffc861" : "#ff6b81";
+  $("ring").innerHTML = `
+    <svg width="150" height="150" viewBox="0 0 150 150">
+      <circle cx="75" cy="75" r="${r}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="10"/>
+      <circle cx="75" cy="75" r="${r}" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round"
+        stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pct/100)}"
+        style="transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1)"/>
+    </svg>
+    <div class="val">${pct}<small>%</small></div>`;
+
+  $("verdict").textContent = pct >= 90 ? "Отлично!" : pct >= 75 ? "Хороший результат" : pct >= 50 ? "Половина есть" : "Нужно повторить";
+  $("verdictSub").textContent = `Правильно ${st.correct} из ${total} · ${Math.round((Date.now()-st.t0)/1000)} с`;
+
+  const groups = {};
+  st.log.forEach(l=>{
+    groups[l.cat] = groups[l.cat] || {ok:0,n:0};
+    groups[l.cat].n++; if(l.ok) groups[l.cat].ok++;
+  });
+  $("breakdown").innerHTML = Object.keys(groups).map(k=>{
+    const g = groups[k], p = Math.round(g.ok/g.n*100);
+    return `<div class="bd">
+      <div class="n">${CATS[k].name}</div>
+      <div class="r">${g.ok}/${g.n} · ${p}%</div>
+      <div class="mini"><i style="width:${p}%"></i></div>
+    </div>`;
+  }).join("");
+
+  const wrongIds = st.pool.filter(x=>x.ok === false).map(x=>x.i);
+  mem.attempts++;
+  mem.best = Math.max(mem.best || 0, pct);
+  const set = new Set(mem.wrong || []);
+  wrongIds.forEach(i=>set.add(i));
+  st.pool.filter(x=>x.ok === true).forEach(x=>set.delete(x.i));
+  mem.wrong = [...set];
+  saveMem();
+  refreshStats();
+  $("retryErrorsBtn").hidden = wrongIds.length === 0;
+  $("retryErrorsBtn").onclick = ()=>startQuiz(shuffle(wrongIds.map(i=>({q:DATA[i], i}))));
+}
+
+function refreshStats(){
+  $("statBest").textContent = (mem.best || 0) + "%";
+  $("statDone").textContent = mem.attempts || 0;
+  $("statTotal").textContent = DATA.length;
+  $("mistakesBtn").hidden = !(mem.wrong && mem.wrong.length);
+}
+
+/* ---------- buttons ---------- */
+$("startBtn").onclick = ()=>{
+  const pool = selectedCat === "all" ? DATA.map((q,i)=>({q,i})) : byCat(selectedCat);
+  startQuiz(shuffle(pool));
+};
+$("randomBtn").onclick = ()=>startQuiz(shuffle(DATA.map((q,i)=>({q,i}))).slice(0,20));
+$("mistakesBtn").onclick = ()=>{
+  const pool = (mem.wrong||[]).filter(i=>DATA[i]).map(i=>({q:DATA[i], i}));
+  if(pool.length) startQuiz(shuffle(pool));
+};
+$("nextBtn").onclick = ()=>{
+  if(st && st.answered) nextQ();
+  else if(st && st.pool[st.idx].q.type === "text") answerText();
+};
+$("qInput").addEventListener("keydown", e=>{
+  if(e.key === "Enter"){ e.preventDefault(); st.answered ? nextQ() : answerText(); }
+});
+$("quitBtn").onclick = ()=>{
+  $("quizPanel").hidden = true;
+  $("resultPanel").hidden = true;
+  $("startPanel").hidden = false;
+  st = null;
+};
+$("againBtn").onclick = ()=>startQuiz(shuffle(st.pool.map(x=>({q:x.q, i:x.i}))));
+$("toStartBtn").onclick = ()=>{
+  $("resultPanel").hidden = true;
+  $("startPanel").hidden = false;
+  st = null;
+};
+
+document.addEventListener("keydown", e=>{
+  if(!st || $("quizPanel").hidden || $("view-quiz").hidden) return;
+  if(document.activeElement === $("qInput")) return;
+  if(/^[1-4]$/.test(e.key)){
+    const b = document.querySelector(`#qOpts .opt[data-k="${+e.key-1}"]`);
+    if(b && !b.disabled) b.click();
+  }
+  if(e.key === "Enter" && st.answered){
+    if(document.activeElement === $("nextBtn")) return;
+    e.preventDefault(); nextQ();
+  }
+});
+
+/* ---------- all questions ---------- */
+let allFilter = "all";
+function buildAll(){
+  const counts = {all: DATA.length};
+  Object.keys(CATS).forEach(k=>counts[k] = byCat(k).length);
+  $("allFilters").innerHTML = [{id:"all",name:"Все"}].concat(
+    Object.keys(CATS).map(k=>({id:k,name:CATS[k].short}))
+  ).map(c=>`<button class="chip${c.id===allFilter?" on":""}" data-f="${c.id}">${c.name} · ${counts[c.id]}</button>`).join("");
+
+  $("allFilters").querySelectorAll(".chip").forEach(b=>{
+    b.onclick = ()=>{ allFilter = b.dataset.f; buildAll(); };
+  });
+
+  const rows = DATA.map((q,i)=>({q,i})).filter(x=>allFilter==="all" || x.q.cat===allFilter);
+  $("allList").innerHTML = rows.map(({q,i})=>{
+    const ans = q.type === "mc"
+      ? LETTERS[q.a] + ") " + q.opts[q.a]
+      : q.ans;
+    return `<details class="qa">
+      <summary><span class="num">${String(i+1).padStart(2,"0")}</span><span>${q.q}</span></summary>
+      <div class="qa-body">
+        ${q.type === "mc" ? q.opts.map((o,k)=>`<div class="line"><b>${LETTERS[k]})</b> ${o}</div>`).join("") : ""}
+        <div class="qa-ans">${ans}</div>
+        <div class="line" style="margin-top:10px">${q.exp}</div>
+      </div>
+    </details>`;
+  }).join("");
+}
+
+/* ---------- init ---------- */
+buildCats();
+buildAll();
+refreshStats();
+</script>
+</body>
+</html>
