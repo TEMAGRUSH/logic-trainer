@@ -783,7 +783,8 @@ function startQuiz(pool){
   $("resultPanel").hidden = true;
   $("quizPanel").hidden = false;
   renderQ();
-  window.scrollTo({top:120,behavior:"smooth"});
+  const card = document.querySelector("#quizPanel").parentElement;
+  window.scrollTo({top: Math.max(0, card.getBoundingClientRect().top + window.scrollY - 76), behavior:"smooth"});
 }
 
 function renderQ(){
